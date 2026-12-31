@@ -8,6 +8,7 @@ export interface ApiProperty {
   title: string;
   description: string | null;
   listing_type: "sale" | "rent";
+  property_type: "condo" | "house" | "townhouse" | "apartment" | "commercial" | "land";
   price: number;
   room_count: number;
   bathroom_count: number;
@@ -38,6 +39,7 @@ const PROPERTY_FIELDS = `
   title
   description
   listingType
+  propertyType
   price
   roomCount
   bathroomCount
@@ -60,11 +62,26 @@ export function resolveImageUrl(url: string | null | undefined): string | null {
 type RawProperty = Record<string, unknown>;
 
 export function normalizeProperty(r: RawProperty): ApiProperty {
+  const propertyType =
+    (r.propertyType as string | undefined) ??
+    (r.property_type as string | undefined);
+  const approvedPropertyTypes = new Set([
+    "condo",
+    "house",
+    "townhouse",
+    "apartment",
+    "commercial",
+    "land",
+  ]);
+
   return {
     id: String(r.id),
     title: String(r.title),
     description: (r.description as string | null) ?? null,
     listing_type: (r.listingType as "sale" | "rent") ?? "sale",
+    property_type: approvedPropertyTypes.has(propertyType ?? "")
+      ? (propertyType as ApiProperty["property_type"])
+      : "house",
     price: Number(r.price ?? 0),
     room_count: Number(r.roomCount ?? 0),
     bathroom_count: Number(r.bathroomCount ?? 0),
@@ -103,6 +120,7 @@ export interface PropertyInput {
   title: string;
   description?: string | null;
   listing_type: "sale" | "rent";
+  property_type: "condo" | "house" | "townhouse" | "apartment" | "commercial" | "land";
   price: number;
   room_count: number;
   bathroom_count: number;
@@ -118,13 +136,14 @@ export interface PropertyInput {
 
 export async function createProperty(input: PropertyInput): Promise<ApiProperty> {
   const data = await gql<{ createProperty: RawProperty }>(
-    `mutation Create($title: String!, $description: String, $listingType: String!, $price: Float!, $roomCount: Int!, $bathroomCount: Int!, $parkingCount: Int!, $propertySize: Float, $lotSize: Float, $imageUrl: String, $detailImageUrl: String, $address: String, $yearBuilt: Int, $furnishing: String) {
-      createProperty(title: $title, description: $description, listingType: $listingType, price: $price, roomCount: $roomCount, bathroomCount: $bathroomCount, parkingCount: $parkingCount, propertySize: $propertySize, lotSize: $lotSize, imageUrl: $imageUrl, detailImageUrl: $detailImageUrl, address: $address, yearBuilt: $yearBuilt, furnishing: $furnishing) { ${PROPERTY_FIELDS} }
+    `mutation Create($title: String!, $description: String, $listingType: String!, $propertyType: String!, $price: Float!, $roomCount: Int!, $bathroomCount: Int!, $parkingCount: Int!, $propertySize: Float, $lotSize: Float, $imageUrl: String, $detailImageUrl: String, $address: String, $yearBuilt: Int, $furnishing: String) {
+      createProperty(title: $title, description: $description, listingType: $listingType, propertyType: $propertyType, price: $price, roomCount: $roomCount, bathroomCount: $bathroomCount, parkingCount: $parkingCount, propertySize: $propertySize, lotSize: $lotSize, imageUrl: $imageUrl, detailImageUrl: $detailImageUrl, address: $address, yearBuilt: $yearBuilt, furnishing: $furnishing) { ${PROPERTY_FIELDS} }
     }`,
     {
       title: input.title,
       description: input.description ?? null,
       listingType: input.listing_type,
+      propertyType: input.property_type,
       price: input.price,
       roomCount: input.room_count,
       bathroomCount: input.bathroom_count,
@@ -146,14 +165,15 @@ export async function updateProperty(
   input: PropertyInput
 ): Promise<ApiProperty> {
   const data = await gql<{ updateProperty: RawProperty }>(
-    `mutation Update($id: String!, $title: String, $description: String, $listingType: String, $price: Float, $roomCount: Int, $bathroomCount: Int, $parkingCount: Int, $propertySize: Float, $lotSize: Float, $imageUrl: String, $detailImageUrl: String, $address: String, $yearBuilt: Int, $furnishing: String) {
-      updateProperty(id: $id, title: $title, description: $description, listingType: $listingType, price: $price, roomCount: $roomCount, bathroomCount: $bathroomCount, parkingCount: $parkingCount, propertySize: $propertySize, lotSize: $lotSize, imageUrl: $imageUrl, detailImageUrl: $detailImageUrl, address: $address, yearBuilt: $yearBuilt, furnishing: $furnishing) { ${PROPERTY_FIELDS} }
+    `mutation Update($id: String!, $title: String, $description: String, $listingType: String, $propertyType: String, $price: Float, $roomCount: Int, $bathroomCount: Int, $parkingCount: Int, $propertySize: Float, $lotSize: Float, $imageUrl: String, $detailImageUrl: String, $address: String, $yearBuilt: Int, $furnishing: String) {
+      updateProperty(id: $id, title: $title, description: $description, listingType: $listingType, propertyType: $propertyType, price: $price, roomCount: $roomCount, bathroomCount: $bathroomCount, parkingCount: $parkingCount, propertySize: $propertySize, lotSize: $lotSize, imageUrl: $imageUrl, detailImageUrl: $detailImageUrl, address: $address, yearBuilt: $yearBuilt, furnishing: $furnishing) { ${PROPERTY_FIELDS} }
     }`,
     {
       id,
       title: input.title,
       description: input.description ?? null,
       listingType: input.listing_type,
+      propertyType: input.property_type,
       price: input.price,
       roomCount: input.room_count,
       bathroomCount: input.bathroom_count,

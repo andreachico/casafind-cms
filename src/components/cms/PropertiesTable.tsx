@@ -6,15 +6,26 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Plus, Pencil, Trash2, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { listProperties, deleteProperty, type ApiProperty } from "@/lib/propertiesApi";
 
 type Property = ApiProperty;
 
+const propertyTypeLabels: Record<Property["property_type"], string> = {
+  condo: "Condominium",
+  house: "House & Lot",
+  townhouse: "Townhouse",
+  apartment: "Apartment",
+  commercial: "Commercial",
+  land: "Land",
+};
+
 const PropertiesTable = () => {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
+  const [propertyTypeFilter, setPropertyTypeFilter] = useState("all");
 
   const { data: properties, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["properties"],
@@ -41,7 +52,16 @@ const PropertiesTable = () => {
 
   const filteredProperties = properties?.filter((p) => {
     const q = search.toLowerCase();
-    return !q || p.title.toLowerCase().includes(q) || (p.description?.toLowerCase().includes(q)) || p.listing_type.includes(q);
+    const matchesSearch =
+      !q ||
+      p.title.toLowerCase().includes(q) ||
+      !!p.description?.toLowerCase().includes(q) ||
+      p.listing_type.includes(q) ||
+      p.property_type.includes(q) ||
+      propertyTypeLabels[p.property_type]?.toLowerCase().includes(q);
+    const matchesType =
+      propertyTypeFilter === "all" || p.property_type === propertyTypeFilter;
+    return matchesSearch && matchesType;
   });
 
   return (
@@ -58,6 +78,20 @@ const PropertiesTable = () => {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input placeholder="Search properties..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9 w-64" />
           </div>
+          <Select value={propertyTypeFilter} onValueChange={setPropertyTypeFilter}>
+            <SelectTrigger className="w-44">
+              <SelectValue placeholder="All Property Types" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Property Types</SelectItem>
+              <SelectItem value="condo">Condominium</SelectItem>
+              <SelectItem value="house">House &amp; Lot</SelectItem>
+              <SelectItem value="townhouse">Townhouse</SelectItem>
+              <SelectItem value="apartment">Apartment</SelectItem>
+              <SelectItem value="commercial">Commercial</SelectItem>
+              <SelectItem value="land">Land</SelectItem>
+            </SelectContent>
+          </Select>
           <Button onClick={handleCreate}>
             <Plus className="mr-2 h-4 w-4" /> Add Property
           </Button>
@@ -70,7 +104,8 @@ const PropertiesTable = () => {
             <TableRow className="bg-muted/50">
               <TableHead className="w-20">Header Image</TableHead>
               <TableHead>Title</TableHead>
-              <TableHead>Type</TableHead>
+              <TableHead>Property Type</TableHead>
+              <TableHead>Listing</TableHead>
               <TableHead>Price</TableHead>
               <TableHead className="text-center">Rooms</TableHead>
               <TableHead className="text-center">Bath</TableHead>
@@ -81,10 +116,10 @@ const PropertiesTable = () => {
           </TableHeader>
           <TableBody>
             {isLoading ? (
-              <TableRow><TableCell colSpan={9} className="text-center py-8 text-muted-foreground">Loading...</TableCell></TableRow>
+              <TableRow><TableCell colSpan={10} className="text-center py-8 text-muted-foreground">Loading...</TableCell></TableRow>
             ) : isError ? (
               <TableRow>
-                <TableCell colSpan={9} className="py-8 text-center">
+                <TableCell colSpan={10} className="py-8 text-center">
                   <div className="space-y-3">
                     <p className="font-medium text-destructive">Failed to load properties</p>
                     <p className="text-sm text-muted-foreground">{errorMessage}</p>
@@ -95,7 +130,7 @@ const PropertiesTable = () => {
                 </TableCell>
               </TableRow>
             ) : filteredProperties?.length === 0 ? (
-              <TableRow><TableCell colSpan={9} className="text-center py-8 text-muted-foreground">{search ? "No matching properties" : "No properties yet"}</TableCell></TableRow>
+              <TableRow><TableCell colSpan={10} className="text-center py-8 text-muted-foreground">{search || propertyTypeFilter !== "all" ? "No matching properties" : "No properties yet"}</TableCell></TableRow>
             ) : (
               filteredProperties?.map((p) => (
                 <TableRow key={p.id} className="hover:bg-muted/30 transition-colors">
@@ -107,6 +142,7 @@ const PropertiesTable = () => {
                     )}
                   </TableCell>
                   <TableCell className="font-medium max-w-[200px] truncate">{p.title}</TableCell>
+                  <TableCell>{propertyTypeLabels[p.property_type] ?? "House & Lot"}</TableCell>
                   <TableCell>
                     <Badge variant={p.listing_type === "sale" ? "default" : "secondary"}>
                       {p.listing_type === "sale" ? "For Sale" : "For Rent"}
