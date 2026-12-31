@@ -58,6 +58,7 @@ export type Database = {
           parking_count: number
           price: number
           property_size: number | null
+          property_type: "condo" | "house" | "townhouse" | "apartment" | "commercial" | "land"
           room_count: number
           title: string
           updated_at: string
@@ -72,6 +73,7 @@ export type Database = {
           parking_count?: number
           price?: number
           property_size?: number | null
+          property_type?: "condo" | "house" | "townhouse" | "apartment" | "commercial" | "land"
           room_count?: number
           title: string
           updated_at?: string
@@ -86,6 +88,7 @@ export type Database = {
           parking_count?: number
           price?: number
           property_size?: number | null
+          property_type?: "condo" | "house" | "townhouse" | "apartment" | "commercial" | "land"
           room_count?: number
           title?: string
           updated_at?: string

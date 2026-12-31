@@ -23,6 +23,7 @@ interface FormData {
   title: string;
   description: string;
   listing_type: "sale" | "rent";
+  property_type: "condo" | "house" | "townhouse" | "apartment" | "commercial" | "land";
   price: number;
   room_count: number;
   bathroom_count: number;
@@ -47,6 +48,7 @@ const PropertyForm = ({ property, onSaved, onCancel }: Props) => {
       title: "",
       description: "",
       listing_type: "sale",
+      property_type: "house",
       price: 0,
       room_count: 0,
       bathroom_count: 0,
@@ -70,6 +72,7 @@ const PropertyForm = ({ property, onSaved, onCancel }: Props) => {
         title: property.title,
         description: property.description || "",
         listing_type: property.listing_type,
+        property_type: property.property_type,
         price: property.price,
         room_count: property.room_count,
         bathroom_count: property.bathroom_count,
@@ -87,6 +90,7 @@ const PropertyForm = ({ property, onSaved, onCancel }: Props) => {
         title: "",
         description: "",
         listing_type: "sale",
+        property_type: "house",
         price: 0,
         room_count: 0,
         bathroom_count: 0,
@@ -137,6 +141,7 @@ const PropertyForm = ({ property, onSaved, onCancel }: Props) => {
         title: data.title,
         description: data.description,
         listing_type: data.listing_type,
+        property_type: data.property_type,
         price: data.price,
         room_count: data.room_count,
         bathroom_count: data.bathroom_count,
@@ -187,6 +192,25 @@ const PropertyForm = ({ property, onSaved, onCancel }: Props) => {
             </SelectContent>
           </Select>
         </div>
+        <div>
+          <Label>Property Type</Label>
+          <Select
+            value={watch("property_type")}
+            onValueChange={(v) => setValue("property_type", v as FormData["property_type"])}
+          >
+            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="condo">Condominium</SelectItem>
+              <SelectItem value="house">House &amp; Lot</SelectItem>
+              <SelectItem value="townhouse">Townhouse</SelectItem>
+              <SelectItem value="apartment">Apartment</SelectItem>
+              <SelectItem value="commercial">Commercial</SelectItem>
+              <SelectItem value="land">Land</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-4">
         <div>
           <Label htmlFor="price">Price (PHP)</Label>
           <Input id="price" type="number" step="0.01" {...register("price", { valueAsNumber: true })} />
