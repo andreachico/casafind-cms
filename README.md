@@ -10,6 +10,7 @@ The CMS connects to the same backend database as the website, so property update
 - Upload and manage property images
 - Set listing type, price, room count, and other details
 - Manage admin and user accounts
+- Manage public agent directory profiles separately from login accounts
 - Keep the public CasaFind site updated from the CMS
 
 ## Tech stack
@@ -64,6 +65,8 @@ npm test
 - This app is meant to be used with the CasaFind backend and database.
 - Property images are uploaded through the backend and stored in the shared property records.
 - The main table only shows the header image. The full detail image is managed from the add/edit property modal.
+- Agent profile changes require a verified CMS administrator and are stored separately from user accounts.
+- Demo agent profiles are fictional directory content and do not create login accounts.
 
 ## License
 

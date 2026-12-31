@@ -1,5 +1,5 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Building2, Users, LogOut } from "lucide-react";
+import { Building2, Users, LogOut, BadgeCheck } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import PropertiesTable from "@/components/cms/PropertiesTable";
 import UsersTable from "@/components/cms/UsersTable";
+import AgentProfilesTable from "@/components/cms/AgentProfilesTable";
 import { useAuth } from "@/contexts/AuthContext";
 import { canManageCmsUsers, normalizeRole, ROLE_LABELS } from "@/lib/roles";
 
@@ -92,6 +93,11 @@ const Index = () => {
                 <Users className="h-4 w-4" /> Users
               </TabsTrigger>
             )}
+            {canManageUsers && (
+              <TabsTrigger value="agent-profiles" className="gap-2">
+                <BadgeCheck className="h-4 w-4" /> Agent Profiles
+              </TabsTrigger>
+            )}
           </TabsList>
 
           <TabsContent value="properties">
@@ -100,6 +106,11 @@ const Index = () => {
           {canManageUsers && (
             <TabsContent value="users">
               <UsersTable />
+            </TabsContent>
+          )}
+          {canManageUsers && (
+            <TabsContent value="agent-profiles">
+              <AgentProfilesTable />
             </TabsContent>
           )}
         </Tabs>
